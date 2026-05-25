@@ -1,0 +1,332 @@
+syntax = "proto3";
+
+package recruitment;
+
+option go_package = "myproject/proto";
+
+// 定义服务
+service RecruitmentService {
+  // 用户相关
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc GetUserInfo(GetUserInfoRequest) returns (GetUserInfoResponse);
+  rpc UpdateUserInfo(UpdateUserInfoRequest) returns (UpdateUserInfoResponse);
+  
+  // 岗位相关
+  rpc CreateJob(CreateJobRequest) returns (CreateJobResponse);
+  rpc UpdateJob(UpdateJobRequest) returns (UpdateJobResponse);
+  rpc DeleteJob(DeleteJobRequest) returns (DeleteJobResponse);
+  rpc GetJobList(GetJobListRequest) returns (GetJobListResponse);
+  rpc GetJobDetail(GetJobDetailRequest) returns (GetJobDetailResponse);
+  
+  // 投递相关
+  rpc DeliverResume(DeliverResumeRequest) returns (DeliverResumeResponse);
+  rpc GetDeliveryList(GetDeliveryListRequest) returns (GetDeliveryListResponse);
+  
+  // OSS签名相关
+  rpc GetUploadSign(GetUploadSignRequest) returns (GetUploadSignResponse);
+
+  // 简历相关
+  rpc UploadResume(UploadResumeRequest) returns (UploadResumeResponse);
+  rpc UploadResumeFile(UploadResumeFileRequest) returns (UploadResumeFileResponse);
+  rpc GetResumeList(GetResumeListRequest) returns (GetResumeListResponse);
+  rpc DeleteResume(DeleteResumeRequest) returns (DeleteResumeResponse);
+
+  // AI对话相关
+  rpc ChatAI(ChatAIRequest) returns (ChatAIResponse);
+  rpc GetConversationHistory(GetConversationHistoryRequest) returns (GetConversationHistoryResponse);
+}
+
+// ========== 通用消息 ==========
+message Empty {}
+
+// ========== 用户相关 ==========
+message RegisterRequest {
+  string username = 1;
+  string password = 2;
+  int32 role = 3;  // 1=HR, 2=候选人
+  string phone = 4;
+  string email = 5;
+}
+
+message RegisterResponse {
+  int32 code = 1;
+  string message = 2;
+  int64 user_id = 3;
+}
+
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  int32 code = 1;
+  string message = 2;
+  string token = 3;
+  int64 user_id = 4;
+  int32 role = 5;
+}
+
+message GetUserInfoRequest {
+  int64 user_id = 1;
+}
+
+message GetUserInfoResponse {
+  int32 code = 1;
+  string message = 2;
+  UserInfo user = 3;
+}
+
+message UpdateUserInfoRequest {
+  int64 user_id = 1;
+  string phone = 2;
+  string real_name = 3;
+  string education = 4;
+  string school = 5;
+  string experience = 6;
+  string skills = 7;
+}
+
+message UpdateUserInfoResponse {
+  int32 code = 1;
+  string message = 2;
+}
+
+message UserInfo {
+  int64 id = 1;
+  string username = 2;
+  int32 role = 3;
+  string email = 4;
+  string phone = 5;
+  string real_name = 6;
+  string education = 7;
+  string school = 8;
+  string experience = 9;
+  string skills = 10;
+  string created_at = 11;
+}
+
+// ========== 岗位相关 ==========
+message CreateJobRequest {
+  int64 hr_id = 1;
+  string title = 2;
+  string description = 3;
+  string requirements = 4;
+  string location = 5;
+  int32 salary_min = 6;
+  int32 salary_max = 7;
+}
+
+message CreateJobResponse {
+  int32 code = 1;
+  string message = 2;
+  int64 job_id = 3;
+}
+
+message UpdateJobRequest {
+  int64 job_id = 1;
+  int64 hr_id = 2;  // 用于权限校验
+  string title = 3;
+  string description = 4;
+  string requirements = 5;
+  string location = 6;
+  int32 salary_min = 7;
+  int32 salary_max = 8;
+  int32 status = 9;
+}
+
+message UpdateJobResponse {
+  int32 code = 1;
+  string message = 2;
+}
+
+message DeleteJobRequest {
+  int64 job_id = 1;
+  int64 hr_id = 2;
+}
+
+message DeleteJobResponse {
+  int32 code = 1;
+  string message = 2;
+}
+
+message GetJobListRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string keyword = 3;  // 可选，搜索关键词
+}
+
+message GetJobListResponse {
+  int32 code = 1;
+  string message = 2;
+  repeated JobInfo jobs = 3;
+  int32 total = 4;
+}
+
+message GetJobDetailRequest {
+  int64 job_id = 1;
+}
+
+message GetJobDetailResponse {
+  int32 code = 1;
+  string message = 2;
+  JobInfo job = 3;
+}
+
+message JobInfo {
+  int64 id = 1;
+  int64 hr_id = 2;
+  string hr_name = 3;
+  string title = 4;
+  string description = 5;
+  string requirements = 6;
+  string location = 7;
+  int32 salary_min = 8;
+  int32 salary_max = 9;
+  int32 status = 10;
+  string created_at = 11;
+  string updated_at = 12;
+}
+
+// ========== 投递相关 ==========
+message DeliverResumeRequest {
+  int64 user_id = 1;
+  int64 job_id = 2;
+  int64 resume_id = 3;
+}
+
+message DeliverResumeResponse {
+  int32 code = 1;
+  string message = 2;
+  int64 delivery_id = 3;
+}
+
+message GetDeliveryListRequest {
+  int64 user_id = 1;
+  int32 role = 2;  // 1=HR(查看收到的), 2=候选人(查看投出的)
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message GetDeliveryListResponse {
+  int32 code = 1;
+  string message = 2;
+  repeated DeliveryInfo deliveries = 3;
+  int32 total = 4;
+}
+
+message DeliveryInfo {
+  int64 id = 1;
+  int64 job_id = 2;
+  string job_title = 3;
+  int64 candidate_id = 4;
+  string candidate_name = 5;
+  string candidate_phone = 6;
+  string resume_url = 7;
+  int32 status = 8;
+  string created_at = 9;
+}
+
+// ========== AI对话相关 ==========
+message ChatAIRequest {
+  int64 hr_id = 1;
+  string question = 2;
+}
+
+message ChatAIResponse {
+  int32 code = 1;
+  string message = 2;
+  string answer = 3;
+}
+
+message GetConversationHistoryRequest {
+  int64 hr_id = 1;
+  int32 limit = 2;
+}
+
+message GetConversationHistoryResponse {
+  int32 code = 1;
+  string message = 2;
+  repeated ConversationMessage messages = 3;
+}
+
+message ConversationMessage {
+  string role = 1;  // user / assistant
+  string content = 2;
+  string created_at = 3;
+}
+
+message GetUploadSignRequest {
+  int64 user_id = 1;
+  string filename = 2;  // 原始文件名，如 resume.pdf
+}
+
+message GetUploadSignResponse {
+  int32 code = 1;
+  string message = 2;
+  string upload_url = 3;   // 签名后的上传URL
+  string object_key = 4;   // OSS中的存储路径，稍后用于保存记录
+}
+
+// ========== 简历相关 ==========
+message UploadResumeRequest {
+  int64 user_id = 1;
+  string file_name = 2;    // 原始文件名
+  string object_key = 3;   // OSS存储路径（从GetUploadSign返回的）
+  int32 file_size = 4;
+  string file_type = 5;
+}
+
+message UploadResumeResponse {
+  int32 code = 1;
+  string message = 2;
+  int64 resume_id = 3;
+  string file_path = 4;
+}
+
+message UploadResumeFileRequest {
+  int64 user_id = 1;
+  string file_name = 2;
+  bytes file_data = 3;
+}
+
+message UploadResumeFileResponse {
+  int32 code = 1;
+  string message = 2;
+  int64 resume_id = 3;
+  string file_path = 4;
+}
+
+message GetResumeListRequest {
+  int64 user_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message GetResumeListResponse {
+  int32 code = 1;
+  string message = 2;
+  repeated ResumeInfo resumes = 3;
+  int32 total = 4;
+}
+
+message DeleteResumeRequest {
+  int64 user_id = 1;
+  int64 resume_id = 2;
+}
+
+message DeleteResumeResponse {
+  int32 code = 1;
+  string message = 2;
+}
+
+message ResumeInfo {
+  int64 id = 1;
+  string file_name = 2;
+  string file_path = 3;
+  int32 file_size = 4;
+  string file_type = 5;
+  string uploaded_at = 6;
+  string download_url = 7;
+}

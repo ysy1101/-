@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(protoc --version)",
+      "Bash(protoc --go_out=. --go-grpc_out=. recruitment.proto)",
+      "Bash(go build:*)",
+      "Bash(rm -f recruitment.pb.go recruitment_grpc.pb.go)",
+      "Bash(ls -la *.go)",
+      "Bash(protoc:*)",
+      "Bash(go get:*)",
+      "Bash(go list:*)",
+      "Bash(GONOSUMCHECK=* go get github.com/cloudwego/eino-ext/components/model/openai@v0.1.13)",
+      "Bash(go doc:*)",
+      "Bash(go mod:*)",
+      "Bash(export GOPROXY=https://goproxy.cn,direct)",
+      "Bash(npm install:*)",
+      "Bash(npx vite:*)",
+      "Bash(ls /e/Desktop/gin/agentzhaopin/hr-frontend/src/pages/*.tsx /e/Desktop/gin/agentzhaopin/hr-frontend/src/components/*.tsx /e/Desktop/gin/agentzhaopin/hr-frontend/src/api/*.ts)",
+      "Bash(ls /e/Desktop/gin/agentzhaopin/user-frontend/src/pages/*.tsx /e/Desktop/gin/agentzhaopin/user-frontend/src/components/*.tsx /e/Desktop/gin/agentzhaopin/user-frontend/src/api/*.ts)",
+      "Bash(rm -f proto/recruitment.pb.go proto/recruitment_grpc.pb.go)",
+      "Bash(mv myproject/proto/recruitment.pb.go proto/)",
+      "Bash(mv myproject/proto/recruitment_grpc.pb.go proto/)",
+      "Bash(rm -rf myproject)"
+    ]
+  }
+}
